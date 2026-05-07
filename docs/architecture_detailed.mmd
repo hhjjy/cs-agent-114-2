@@ -1,0 +1,68 @@
+flowchart TB
+    User([User browser])
+
+    subgraph Frontend["Streamlit UI"]
+        Sidebar[Customer selector]
+        Chat[Chat input - 2000ch cap]
+        Trace[Reasoning trace]
+    end
+
+    AuthBox[F01: state.customer_id<br/>InjectedState]
+
+    subgraph Graph["LangGraph"]
+        START([START])
+        Planner[Planner]
+        ToolNode[ToolNode]
+        MemUpdate[Memory Update]
+        Verifier[Verifier]
+        Respond[Respond]
+        END([END])
+    end
+
+    Checkpoint[MemorySaver STM]
+    DeepSeek[DeepSeek V4 via OpenRouter]
+
+    subgraph Tools["6 Tools"]
+        OL[order_lookup]
+        CP[customer_profile]
+        RF[refund]
+        CL[complaint_logger]
+        RM[read_customer_memory]
+        WM[write_customer_memory]
+    end
+
+    subgraph MySQL["MySQL 8"]
+        Tcust[(customers)]
+        Tord[(orders)]
+        Tcomp[(complaints)]
+        Tmem[(customer_memory LTM)]
+    end
+
+    User --> Chat
+    User --> Sidebar
+    Trace --> User
+    Chat --> START
+    Sidebar --> AuthBox
+    AuthBox -.injects.-> ToolNode
+    START --> Planner
+    Planner -.tools.-> ToolNode
+    Planner -.no tools.-> Respond
+    Planner <--> DeepSeek
+    Checkpoint <-.-> Planner
+    ToolNode --> MemUpdate
+    MemUpdate --> Verifier
+    Verifier --> Planner
+    Respond --> END
+    END --> Trace
+    ToolNode --> OL
+    ToolNode --> CP
+    ToolNode --> RF
+    ToolNode --> CL
+    ToolNode --> RM
+    ToolNode --> WM
+    OL --> Tord
+    CP --> Tcust
+    RF --> Tord
+    CL --> Tcomp
+    RM --> Tmem
+    WM --> Tmem

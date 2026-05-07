@@ -7,22 +7,33 @@ planner reasons about user intent, calls tools, and the verifier records an
 audit verdict for each tool execution before the planner produces the final
 response.
 
+### Two views
+
+**System view (full stack — UI, LLM, tools, DB, auth flow)**:
+
+![System diagram](./architecture_detailed.png)
+
+**Graph view (auto-generated from compiled LangGraph)**:
+
 ![Graph diagram](./architecture.png)
 
-(`architecture.mmd` is the Mermaid source — render at https://mermaid.live if
-the PNG is missing.)
+Both `.mmd` source files are committed alongside the PNGs — render at
+https://mermaid.live if the PNGs go missing.
 
 ## Control flow
 
 ```
 START → planner ──(no tool calls)──→ respond → END
               │
-              └──(tool calls)──→ tools → verifier → planner (loop)
+              └──(tool calls)──→ tools → memory_update → verifier → planner (loop)
 ```
 
-The graph keeps looping `planner → tools → verifier → planner` until the planner
-emits a turn with no tool calls (i.e. it has enough information to answer),
-which routes to `respond` and ends the turn.
+The graph keeps looping `planner → tools → memory_update → verifier → planner`
+until the planner emits a turn with no tool calls (i.e. it has enough
+information to answer), which routes to `respond` and ends the turn.
+
+This matches spec §2.2's required node sequence (User Input → Planner → Tool
+Node → Memory Update → Verifier → Final Response).
 
 ## Nodes
 
@@ -34,7 +45,19 @@ guidance. Decides whether to call tools or answer directly.
 
 ### ToolNode
 LangGraph's prebuilt node that executes any tool calls emitted by the planner.
-Results are appended to `messages` as `ToolMessage` blocks.
+Results are appended to `messages` as `ToolMessage` blocks. Tools that need
+authorization (any tool taking `customer_id` or `order_id`) read the
+authenticated `state.customer_id` via LangGraph's `InjectedState` and reject
+LLM-supplied IDs that don't match the auth context.
+
+### Memory Update
+Sits between Tool Node and Verifier per spec §2.2. Inspects recent
+`ToolMessage`s and tags `state.memory_updated = True` if a memory-affecting
+tool was called (`write_customer_memory`, `read_customer_memory`, `refund`,
+`complaint_logger`). Pure observation — does not change control flow.
+Surfaces in the Streamlit reasoning trace as a 🧠 entry. Future iterations
+could hook auto-LTM logging here (e.g. record every refund as a memory entry
+without the LLM having to ask).
 
 ### Verifier
 Inspects recent `ToolMessage`s. Sets `verifier_verdict` to `"fail"` (and a
@@ -53,14 +76,21 @@ content filtering) have a clean place to live.
 ```python
 class AgentState(TypedDict, total=False):
     messages: Annotated[list[BaseMessage], add_messages]
-    customer_id: int | None
+    customer_id: int | None              # AUTH BOUNDARY — set by orchestrator, not LLM
     last_order_id: int | None
+    memory_updated: bool | None          # Memory Update node sets this
+    memory_update_reason: str | None
     verifier_verdict: Literal["pass", "fail"] | None
     verifier_reason: str | None
 ```
 
 `messages` is the canonical conversation log. The checkpointer persists it per
 `thread_id`, giving short-term memory across turns.
+
+`customer_id` is the **authentication boundary**: tools read it via
+`InjectedState` and only act on data belonging to that customer. The LLM
+cannot manipulate this field — it's set by Streamlit (from the sidebar
+selector) or by the test harness before invoking the graph.
 
 ## Tools
 
