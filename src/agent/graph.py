@@ -10,6 +10,7 @@ from src.agent.nodes.respond import respond
 from src.agent.state import AgentState
 from src.agent.tools.complaint_logger import complaint_logger
 from src.agent.tools.customer_profile import customer_profile
+from src.agent.tools.memory_tools import read_customer_memory, write_customer_memory
 from src.agent.tools.order_lookup import order_lookup
 from src.agent.tools.refund import refund
 
@@ -20,7 +21,14 @@ def build_graph(checkpointer=None):
     Pass a checkpointer for persistence across invocations sharing a thread_id;
     defaults to in-memory.
     """
-    tools = [order_lookup, customer_profile, refund, complaint_logger]
+    tools = [
+        order_lookup,
+        customer_profile,
+        refund,
+        complaint_logger,
+        read_customer_memory,
+        write_customer_memory,
+    ]
 
     g = StateGraph(AgentState)
     g.add_node("planner", make_planner_node(tools))
