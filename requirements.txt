@@ -1,0 +1,9 @@
+langgraph>=0.2.50
+langchain-openai>=0.2.10
+langchain-core>=0.3.20
+pymysql>=1.1.1
+cryptography>=43.0.0
+python-dotenv>=1.0.1
+streamlit>=1.40.0
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
