@@ -1,0 +1,43 @@
+name: cs-agent
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: cs-agent-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DB}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "${MYSQL_PORT}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    container_name: cs-agent-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      # Override MYSQL_HOST: from inside the container, MySQL is reachable via
+      # the docker-compose service name, not 127.0.0.1.
+      MYSQL_HOST: mysql
+    volumes:
+      - .:/app
+    ports:
+      - "8501:8501"  # Streamlit
+    command: tail -f /dev/null
+
+volumes:
+  mysql-data:
+    name: cs-agent-mysql-data
