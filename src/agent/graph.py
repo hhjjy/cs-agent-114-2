@@ -7,6 +7,7 @@ from langgraph.prebuilt import ToolNode, tools_condition
 
 from src.agent.nodes.planner import make_planner_node
 from src.agent.nodes.respond import respond
+from src.agent.nodes.verifier import verifier
 from src.agent.state import AgentState
 from src.agent.tools.complaint_logger import complaint_logger
 from src.agent.tools.customer_profile import customer_profile
@@ -33,6 +34,7 @@ def build_graph(checkpointer=None):
     g = StateGraph(AgentState)
     g.add_node("planner", make_planner_node(tools))
     g.add_node("tools", ToolNode(tools))
+    g.add_node("verifier", verifier)
     g.add_node("respond", respond)
 
     g.add_edge(START, "planner")
@@ -41,7 +43,8 @@ def build_graph(checkpointer=None):
         tools_condition,
         {"tools": "tools", END: "respond"},
     )
-    g.add_edge("tools", "planner")
+    g.add_edge("tools", "verifier")
+    g.add_edge("verifier", "planner")
     g.add_edge("respond", END)
 
     return g.compile(checkpointer=checkpointer or MemorySaver())
