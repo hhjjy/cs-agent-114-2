@@ -77,15 +77,201 @@ Tools that mutate (refund, complaint_logger, write_customer_memory) all return
 a structured `success` flag plus reason on failure, giving the planner enough
 context to apologize or offer alternatives without escalating to a human.
 
+## How intent recognition works
+
+There is **no separate intent classifier**. Intent recognition and entity
+extraction are both performed by the LLM in a single call, leveraging
+OpenRouter's OpenAI-compatible **function calling** mechanism. Three layers
+make this work:
+
+### 1. Tool docstrings as intent hints
+
+Each tool is defined as a Python function with the `@tool` decorator. LangChain
+auto-converts the function signature + docstring into a JSON schema sent to
+the LLM. The docstring's "Use this when…" sentence is the trigger condition.
+
+```python
+@tool
+def order_lookup(order_id: int) -> dict:
+    """Look up an order by its numeric order_id.
+
+    Returns a dict with `found` (bool) and order fields if found.
+    Use this whenever the user asks about an order's status, delivery,
+    or any other order detail.
+    """
+    ...
+```
+
+This gets serialized to:
+
+```json
+{
+  "name": "order_lookup",
+  "description": "Look up an order by its numeric order_id...\nUse this whenever the user asks about an order's status, delivery, or any other order detail.",
+  "parameters": {
+    "type": "object",
+    "properties": {"order_id": {"type": "integer"}},
+    "required": ["order_id"]
+  }
+}
+```
+
+### 2. `bind_tools` injects the schemas every call
+
+`make_planner_node` in `src/agent/nodes/planner.py` does:
+
+```python
+llm = get_llm().bind_tools(tools)
+```
+
+`bind_tools` ensures every subsequent `llm.invoke(messages)` request carries
+all six tool schemas in the OpenAI `tools` array, with `tool_choice: "auto"`.
+
+### 3. The LLM chooses + extracts in one shot
+
+For the query "Where is my order 12345?" the LLM:
+
+1. Reads the system prompt (role + reasoning rules)
+2. Reads the user message
+3. Scans tool descriptions, matches `order_lookup` ("…asks about an order's status…")
+4. Extracts `order_id = 12345` from the natural-language number
+5. Returns a structured `tool_calls` array
+
+The output is the intent — not a string label like `intent: tracking`, but a
+ready-to-execute call:
+
+```json
+{
+  "tool_calls": [{
+    "name": "order_lookup",
+    "args": {"order_id": 12345}
+  }]
+}
+```
+
+### Reinforcement via system prompt
+
+The `PLANNER_SYSTEM` prompt adds rules for edge cases the docstrings alone
+don't cover:
+
+- **Multi-step**: "If the user says 'refund X if delivered'… FIRST call
+  order_lookup… THEN call refund only if the condition is met." (test 6)
+- **Anaphora**: "If the user says 'cancel it' without specifying an order,
+  use the most recent order_id from the conversation context." (test 7)
+- **Memory cues**: "If the user uses words like 'again', check
+  read_customer_memory…" (test 10)
+
+These are the modern equivalent of NLU rules — written in English for the LLM
+rather than as code.
+
+### Why this beats a trained classifier
+
+| Old NLU pipeline | This design |
+|---|---|
+| Train an intent classifier (refund / track / complain / …) | LLM reads docstrings |
+| Train a slot extractor for `order_id`, etc. | JSON schema is the contract |
+| Adding a new intent → retrain | Adding a tool → write a function |
+| Needs labelled data | Zero training data |
+
+Verification lives in `tests/test_01_intent_parsing.py`, which inspects the
+emitted `tool_calls` directly — the objective evidence that intent and
+entity extraction worked.
+
 ## Memory model
 
-- **Short-term (STM)**: LangGraph `MemorySaver` checkpoints the full `messages`
-  list per `thread_id`. This is what makes test 7 work — turn 2's "Cancel it"
-  has the prior turn's order_id in context.
-- **Long-term (LTM)**: `customer_memory` table. Read on demand by the planner
-  when the user asks about history (test 8) or uses words like "again" (test
-  10). Written when the user states a preference (test 9) or after notable
-  events.
+The agent has **two distinct memory systems** that operate on independent
+axes — short-term memory is keyed by conversation, long-term memory is keyed
+by customer.
+
+### Short-term memory (STM) — LangGraph checkpointer
+
+**Storage**: LangGraph `MemorySaver` (in-process). Snapshots the full
+`AgentState` (including `messages`) after every node execution, indexed by
+`thread_id` in the request config.
+
+**How it accumulates**: `AgentState.messages` is annotated with the
+`add_messages` reducer:
+
+```python
+messages: Annotated[list[BaseMessage], add_messages]
+```
+
+When the graph receives a new turn, the reducer **appends** new messages
+rather than overwriting. Combined with the checkpointer, this gives the
+planner the full conversation history for free on every invocation — no
+manual context plumbing.
+
+**Streamlit integration** (`app/streamlit_app.py`): each browser session
+gets a fresh UUID as `thread_id`. The "Reset session" button generates a
+new UUID, equivalent to starting a new conversation. The first turn sends
+a `SystemMessage("The current customer_id is X.")` to seed customer
+context; subsequent turns rely on the checkpointer rather than re-sending
+the system message.
+
+**What it makes possible**: test 7 ("Cancel it"). Turn 2's planner sees
+turn 1's full message list, so the LLM can resolve "it" to the prior
+`order_id=5678` without any explicit anaphora-resolution code.
+
+### Long-term memory (LTM) — MySQL customer_memory table
+
+**Storage**: `customer_memory` table in MySQL, persisted across sessions
+and process restarts.
+
+```sql
+CREATE TABLE customer_memory (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    mem_key VARCHAR(100) NOT NULL,    -- 'preference' | 'late_delivery' | …
+    value TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_customer_key (customer_id, mem_key)
+);
+```
+
+`mem_key` is a free-form label the LLM categorizes itself — not a
+pre-defined enum — so it can group related facts naturally.
+
+**How it's accessed**: through two tools the planner can call:
+
+- `read_customer_memory(customer_id)` — `SELECT … ORDER BY created_at DESC`
+- `write_customer_memory(customer_id, key, value)` — `INSERT INTO …`
+
+**When the planner decides to use it**: triggered by a combination of the
+tools' docstrings and explicit rules in `PLANNER_SYSTEM`:
+
+```
+Memory:
+- When the user says "remember", "I prefer", or states a lasting fact,
+  call write_customer_memory with key='preference'…
+- If the user uses words like "again" or "still", check
+  read_customer_memory to find related prior issues…
+```
+
+**Personalization flow** (test 10): user 3 says "My order is late again".
+The "again" trigger fires `read_customer_memory(3)`, which returns the
+seeded `late_delivery` and `complaint` entries. The planner sees the
+history in its next turn and produces a response that explicitly
+acknowledges the repeat issue.
+
+### STM vs LTM — at a glance
+
+| | Short-term (STM) | Long-term (LTM) |
+|---|---|---|
+| Storage | LangGraph MemorySaver (memory) | MySQL `customer_memory` |
+| Index | `thread_id` (per conversation) | `customer_id` (per customer) |
+| Granularity | Full message list | Key-value entries |
+| Lifetime | Until container restart | Persistent across sessions |
+| Trigger | Automatic (every invoke) | Explicit tool call |
+| Who decides what to remember | Captures everything | LLM judgement |
+| Retrieval | Auto-fed to next turn | LLM queries on demand |
+| Typical use | Pronoun resolution | Preferences, recurring issues |
+| Tests it satisfies | 7 | 8, 9, 10 |
+
+The two systems are complementary: STM handles the *immediate context* of an
+ongoing conversation; LTM holds *durable facts* about a customer that
+should survive any single conversation. The planner uses both transparently
+via the same `messages` list — STM through the checkpointer, LTM through
+tool results that get appended to `messages` as `ToolMessage` blocks.
 
 ## Verifier rules
 
