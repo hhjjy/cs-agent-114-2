@@ -14,19 +14,24 @@ Build a ReAct-style customer-service agent on LangGraph that answers natural-lan
 | Layer | Choice | Rationale |
 |---|---|---|
 | Language | Python 3.11+ | LangGraph is Python-first |
-| Agent framework | LangGraph + langchain-anthropic | Spec mandates LangGraph |
-| LLM | Anthropic Claude (Haiku planner/tools, Sonnet verifier) | User preference; tool-calling quality; cheap on Haiku |
+| Agent framework | LangGraph + **langchain-openai** | Spec mandates LangGraph; OpenRouter is OpenAI-compatible |
+| LLM | **DeepSeek V4 Flash** (`deepseek/deepseek-v4-flash`) via OpenRouter | User preference; MoE 284B/13B-activated, 1M context, $0.14/$0.28 per 1M tokens, explicitly tuned for agent workflows |
+| LLM gateway | OpenRouter (`https://openrouter.ai/api/v1`) | User has credits; lets us swap models without code change if V4 Flash misbehaves |
+| LLM features | `reasoning_effort: "high"` on verifier node (V4 Flash supports it); JSON-mode for tool calls; retry-with-feedback on malformed tool JSON | Verifier benefits from deeper reasoning; planner needs structure |
+| Streaming | OpenAI-compat SSE everywhere the response feeds Streamlit | Live token display in the demo's reasoning trace panel |
 | Database | MySQL 8 in Docker | Spec mandates MySQL; Docker isolates from host |
 | UI | Streamlit | Best demo experience over Google Meet screen-share |
 | Tests | pytest | Each spec test case = one test function |
 | Config | python-dotenv | Standard for API keys + DB creds |
+
+> **Model swap is one config line.** `langchain-openai`'s `ChatOpenAI(base_url=..., model=...)` lets us drop in `anthropic/claude-sonnet-4.5`, `openai/gpt-4o-mini`, or `meta-llama/llama-3.3-70b-instruct` if V4 Flash struggles with tool routing on test 6 or 11.
 
 ## 3. Repository layout
 
 ```
 .
 ├── docker-compose.yml          # MySQL 8 service
-├── .env.example                # ANTHROPIC_API_KEY, MYSQL_*
+├── .env.example                # OPENROUTER_API_KEY, MYSQL_*
 ├── requirements.txt
 ├── README.md                   # Setup, run, troubleshooting
 ├── sql/
@@ -35,7 +40,7 @@ Build a ReAct-style customer-service agent on LangGraph that answers natural-lan
 ├── src/agent/
 │   ├── __init__.py
 │   ├── state.py                # AgentState TypedDict
-│   ├── llm.py                  # Anthropic client + model selection
+│   ├── llm.py                  # ChatOpenAI factory pointed at OpenRouter; model id from env
 │   ├── db.py                   # MySQL connection helper
 │   ├── graph.py                # Build & compile the LangGraph
 │   ├── nodes/
@@ -205,7 +210,8 @@ Each phase ends with `pytest` green and the demo runnable.
 
 | Risk | Mitigation |
 |---|---|
-| Anthropic API key not yet acquired | Code reads from `.env`; user grabs key from console.anthropic.com (noted in README). |
+| OpenRouter rate limits / credit exhaustion mid-demo | Pre-warm a `gpt-4o-mini` fallback model id in `.env`; flip with one env var if V4 Flash fails. |
+| DeepSeek tool-call JSON occasionally malformed | Planner node retries once with explicit error message in the next user turn ("the previous tool call had invalid JSON: ..."). |
 | Docker Desktop not running on demo day | README instructs starting Docker before launch; have a 30-second smoke test in `make demo`. |
 | MySQL reserved word `key` | Renamed column to `mem_key`. |
 | Demo over Google Meet — Streamlit might lag | CLI fallback: `python -m agent.cli` runs the same graph in terminal. |
