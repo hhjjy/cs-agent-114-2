@@ -1,0 +1,40 @@
+{
+  "case_no": 8,
+  "query": "What issues have I had before?",
+  "customer_id": 3,
+  "messages": [
+    {
+      "type": "SystemMessage",
+      "content": "The current customer_id is 3."
+    },
+    {
+      "type": "HumanMessage",
+      "content": "What issues have I had before?"
+    },
+    {
+      "type": "AIMessage",
+      "content": "Let me check your records!",
+      "tool_calls": [
+        {
+          "name": "read_customer_memory",
+          "args": {
+            "customer_id": 3
+          }
+        }
+      ]
+    },
+    {
+      "type": "ToolMessage",
+      "content": "{\"customer_id\": 3, \"entries\": [{\"mem_key\": \"complaint\", \"value\": \"order_7890: damaged packaging\", \"created_at\": \"2026-05-07T06:13:34\"}, {\"mem_key\": \"late_delivery\", \"value\": \"order_7890 delivered 2 days late\", \"created_at\": \"2026-05-07T06:13:34\"}]}",
+      "tool": "read_customer_memory"
+    },
+    {
+      "type": "AIMessage",
+      "content": "Here's a summary of the issues you've previously reported, **Customer #3**:\n\n1. **Order #7890 \u2013 Damaged Packaging**  \n   You reported that the packaging was damaged when it arrived.\n\n2. **Order #7890 \u2013 Late Delivery**  \n   That same order was delivered **2 days late**.\n\nWould you like me to look into anything further regarding these past issues, or is there something new I can help you with?"
+    }
+  ],
+  "verifier_verdict": "pass",
+  "verifier_reason": null,
+  "final": "Here's a summary of the issues you've previously reported, **Customer #3**:\n\n1. **Order #7890 \u2013 Damaged Packaging**  \n   You reported that the packaging was damaged when it arrived.\n\n2. **Order #7890 \u2013 Late Delivery**  \n   That same order was delivered **2 days late**.\n\nWould you like me to look into anything further regarding these past issues, or is there something new I can help you with?",
+  "function": "Long-Term Memory (Read)"
+}

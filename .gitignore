@@ -44,9 +44,9 @@ desktop.ini
 mysql-data/
 docker-volumes/
 
-# Run-time outputs
-logs/*.json
+# Run-time outputs (but keep the demo evidence: logs/test_*.json)
 logs/*.log
+!logs/test_*.json
 !logs/.gitkeep
 
 # Jupyter

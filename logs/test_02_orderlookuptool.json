@@ -1,0 +1,35 @@
+{
+  "case_no": 2,
+  "query": "Check status of order 1001",
+  "customer_id": null,
+  "messages": [
+    {
+      "type": "HumanMessage",
+      "content": "Check status of order 1001"
+    },
+    {
+      "type": "AIMessage",
+      "tool_calls": [
+        {
+          "name": "order_lookup",
+          "args": {
+            "order_id": 1001
+          }
+        }
+      ]
+    },
+    {
+      "type": "ToolMessage",
+      "content": "{\"found\": true, \"order_id\": 1001, \"customer_id\": 1, \"product_name\": \"USB-C Cable\", \"status\": \"delivered\", \"order_date\": \"2026-04-15T09:00:00\", \"delivery_date\": \"2026-04-18T14:00:00\"}",
+      "tool": "order_lookup"
+    },
+    {
+      "type": "AIMessage",
+      "content": "Here are the details for **Order #1001**:\n\n| Detail | Info |\n|--------|------|\n| **Product** | USB-C Cable |\n| **Status** | \u2705 **Delivered** |\n| **Order Date** | April 15, 2026 |\n| **Delivery Date** | April 18, 2026 |\n\nYour USB-C Cable was successfully delivered on April 18, 2026. Is there anything else I can help you with \u2014 such as filing a complaint, requesting a refund, or checking another order?"
+    }
+  ],
+  "verifier_verdict": "pass",
+  "verifier_reason": null,
+  "final": "Here are the details for **Order #1001**:\n\n| Detail | Info |\n|--------|------|\n| **Product** | USB-C Cable |\n| **Status** | \u2705 **Delivered** |\n| **Order Date** | April 15, 2026 |\n| **Delivery Date** | April 18, 2026 |\n\nYour USB-C Cable was successfully delivered on April 18, 2026. Is there anything else I can help you with \u2014 such as filing a complaint, requesting a refund, or checking another order?",
+  "function": "OrderLookupTool"
+}
