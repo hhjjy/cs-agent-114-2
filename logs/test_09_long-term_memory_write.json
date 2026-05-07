@@ -13,7 +13,7 @@
     },
     {
       "type": "AIMessage",
-      "content": "I'd be happy to remember that for you! Let me save that preference right away.",
+      "content": "Sure thing! Let me remember that for you.",
       "tool_calls": [
         {
           "name": "write_customer_memory",
@@ -27,16 +27,16 @@
     },
     {
       "type": "ToolMessage",
-      "content": "{\"success\": true, \"id\": 65}",
+      "content": "{\"success\": true, \"id\": 97}",
       "tool": "write_customer_memory"
     },
     {
       "type": "AIMessage",
-      "content": "Got it! I've saved your preference \u2014 you prefer **refunds over replacements**. I'll keep that in mind for any future issues with your orders. \ud83d\ude0a"
+      "content": "Got it! I've saved that preference for you \u2014 you prefer **refunds over replacements**. I'll keep that in mind for any future issues with your orders. \ud83d\ude0a"
     }
   ],
   "verifier_verdict": "pass",
   "verifier_reason": null,
-  "final": "Got it! I've saved your preference \u2014 you prefer **refunds over replacements**. I'll keep that in mind for any future issues with your orders. \ud83d\ude0a",
+  "final": "Got it! I've saved that preference for you \u2014 you prefer **refunds over replacements**. I'll keep that in mind for any future issues with your orders. \ud83d\ude0a",
   "function": "Long-Term Memory (Write)"
 }

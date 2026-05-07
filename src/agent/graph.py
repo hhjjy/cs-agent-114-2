@@ -5,6 +5,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
+from src.agent.nodes.memory_update import memory_update
 from src.agent.nodes.planner import make_planner_node
 from src.agent.nodes.respond import respond
 from src.agent.nodes.verifier import verifier
@@ -34,6 +35,7 @@ def build_graph(checkpointer=None):
     g = StateGraph(AgentState)
     g.add_node("planner", make_planner_node(tools))
     g.add_node("tools", ToolNode(tools))
+    g.add_node("memory_update", memory_update)
     g.add_node("verifier", verifier)
     g.add_node("respond", respond)
 
@@ -43,7 +45,9 @@ def build_graph(checkpointer=None):
         tools_condition,
         {"tools": "tools", END: "respond"},
     )
-    g.add_edge("tools", "verifier")
+    # Spec §2.2: planner → tools → memory_update → verifier → planner (loop)
+    g.add_edge("tools", "memory_update")
+    g.add_edge("memory_update", "verifier")
     g.add_edge("verifier", "planner")
     g.add_edge("respond", END)
 

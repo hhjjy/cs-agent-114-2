@@ -13,7 +13,6 @@
     },
     {
       "type": "AIMessage",
-      "content": "Sure, let me pull up your profile!",
       "tool_calls": [
         {
           "name": "customer_profile",
@@ -25,16 +24,16 @@
     },
     {
       "type": "ToolMessage",
-      "content": "{\"found\": true, \"customer_id\": 1, \"name\": \"Alice Chen\", \"email\": \"alice@example.com\", \"created_at\": \"2026-05-07T06:13:34\"}",
+      "content": "{\"found\": true, \"customer_id\": 1, \"name\": \"Alice Chen\", \"email\": \"alice@example.com\", \"created_at\": \"2026-05-07T08:17:14\"}",
       "tool": "customer_profile"
     },
     {
       "type": "AIMessage",
-      "content": "Here's your profile, **Alice Chen**! \ud83c\udf89\n\n| Field | Details |\n|-------|---------|\n| **Customer ID** | 1 |\n| **Name** | Alice Chen |\n| **Email** | alice@example.com |\n| **Account Created** | May 7, 2026 |\n\nIs there anything else I can help you with \u2014 like checking on an order, filing a complaint, or processing a refund?"
+      "content": "Here's your profile, Alice! \ud83c\udf89\n\n| Detail | Info |\n|--------|------|\n| **Name** | Alice Chen |\n| **Email** | alice@example.com |\n| **Account Created** | May 7, 2026 |\n\nIs there anything else I can help you with \u2014 perhaps checking an order, processing a refund, or anything else?"
     }
   ],
   "verifier_verdict": "pass",
   "verifier_reason": null,
-  "final": "Here's your profile, **Alice Chen**! \ud83c\udf89\n\n| Field | Details |\n|-------|---------|\n| **Customer ID** | 1 |\n| **Name** | Alice Chen |\n| **Email** | alice@example.com |\n| **Account Created** | May 7, 2026 |\n\nIs there anything else I can help you with \u2014 like checking on an order, filing a complaint, or processing a refund?",
+  "final": "Here's your profile, Alice! \ud83c\udf89\n\n| Detail | Info |\n|--------|------|\n| **Name** | Alice Chen |\n| **Email** | alice@example.com |\n| **Account Created** | May 7, 2026 |\n\nIs there anything else I can help you with \u2014 perhaps checking an order, processing a refund, or anything else?",
   "function": "CustomerProfileTool"
 }

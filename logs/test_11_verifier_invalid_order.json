@@ -9,6 +9,7 @@
     },
     {
       "type": "AIMessage",
+      "content": "Let me look up that order first.",
       "tool_calls": [
         {
           "name": "order_lookup",
@@ -25,11 +26,11 @@
     },
     {
       "type": "AIMessage",
-      "content": "It looks like order **0000** doesn't exist in our system. Could you double-check the order number for me? If you have the correct order ID, I'd be happy to help process a refund for you!"
+      "content": "I'm sorry, but order **0000** doesn't appear to exist in our system. Could you please double-check the order number? It's possible there might be a typo. If you can provide the correct order ID, I'll be happy to help you with a refund!"
     }
   ],
   "verifier_verdict": "fail",
   "verifier_reason": "order_lookup: entity not found (None)",
-  "final": "It looks like order **0000** doesn't exist in our system. Could you double-check the order number for me? If you have the correct order ID, I'd be happy to help process a refund for you!",
+  "final": "I'm sorry, but order **0000** doesn't appear to exist in our system. Could you please double-check the order number? It's possible there might be a typo. If you can provide the correct order ID, I'll be happy to help you with a refund!",
   "function": "Verifier (Invalid Order)"
 }

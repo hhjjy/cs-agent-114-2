@@ -136,6 +136,13 @@ if user_input:
                 "body": pretty[:2000],
             })
 
+    if state.get("memory_updated"):
+        new_trace.append({
+            "title": "🧠 Memory Update",
+            "body": state.get("memory_update_reason") or "(no reason recorded)",
+            "lang": "text",
+        })
+
     verdict = state.get("verifier_verdict")
     if verdict:
         emoji = "✅" if verdict == "pass" else "🚫"

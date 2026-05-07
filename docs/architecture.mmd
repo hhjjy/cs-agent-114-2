@@ -7,13 +7,15 @@ graph TD;
 	__start__([<p>__start__</p>]):::first
 	planner(planner)
 	tools(tools)
+	memory_update(memory_update)
 	verifier(verifier)
 	respond(respond)
 	__end__([<p>__end__</p>]):::last
 	__start__ --> planner;
+	memory_update --> verifier;
 	planner -. &nbsp;__end__&nbsp; .-> respond;
 	planner -.-> tools;
-	tools --> verifier;
+	tools --> memory_update;
 	verifier --> planner;
 	respond --> __end__;
 	classDef default fill:#f2f0ff,line-height:1.2
