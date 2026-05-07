@@ -25,7 +25,7 @@
     },
     {
       "type": "AIMessage",
-      "content": "Here are the details for **Order #5678**:\n\n| Field | Details |\n|-------|---------|\n| **Product** | Mechanical Keyboard |\n| **Order Date** | April 20, 2026 |\n| **Delivery Date** | April 23, 2026 |\n| **Status** | \u2705 **Refund Requested** |\n\nIt looks like a refund has already been requested for this order. Would you like me to check on anything else, such as the progress of that refund or logging a complaint?"
+      "content": "Here's the status of **Order #5678**:\n\n| Detail | Info |\n|--------|------|\n| **Product** | Mechanical Keyboard |\n| **Order Date** | April 20, 2026 |\n| **Delivery Date** | April 23, 2026 |\n| **Current Status** | \u2705 Refund Requested |\n\nYour order was delivered on April 23rd, and it looks like a refund has already been requested. If you need any further assistance with this \u2014 such as updating the refund or logging a complaint \u2014 feel free to let me know!"
     },
     {
       "type": "HumanMessage",
@@ -33,11 +33,11 @@
     },
     {
       "type": "AIMessage",
-      "content": "It looks like **Order #5678** is already in a **\"Refund Requested\"** status, which means the cancellation/refund process has already been initiated for this order.\n\nUnfortunately, I don't have the ability to cancel an order once it has moved to this state. Since a refund has already been requested, that process should be in progress.\n\nIf you'd like, I can:\n- **Log a complaint** if you're having issues with the refund process\n- **Check your profile** for any other information\n\nLet me know how I can help further!"
+      "content": "It looks like **Order #5678** has already been **delivered** and a **refund** has already been requested, so it's unfortunately not eligible for a simple cancellation at this point.\n\nSince the refund process is already underway, you're all set on that front! Is there anything else I can help you with regarding this order?"
     }
   ],
   "verifier_verdict": "pass",
   "verifier_reason": null,
-  "final": "It looks like **Order #5678** is already in a **\"Refund Requested\"** status, which means the cancellation/refund process has already been initiated for this order.\n\nUnfortunately, I don't have the ability to cancel an order once it has moved to this state. Since a refund has already been requested, that process should be in progress.\n\nIf you'd like, I can:\n- **Log a complaint** if you're having issues with the refund process\n- **Check your profile** for any other information\n\nLet me know how I can help further!",
+  "final": "It looks like **Order #5678** has already been **delivered** and a **refund** has already been requested, so it's unfortunately not eligible for a simple cancellation at this point.\n\nSince the refund process is already underway, you're all set on that front! Is there anything else I can help you with regarding this order?",
   "function": "Short-Term Memory"
 }

@@ -97,7 +97,14 @@ with col_trace:
 
 
 # ---------- Handle input ----------
+# F02 mitigation: cap user input length to bound prompt size and cost.
+MAX_USER_INPUT_LEN = 2000
+
 if user_input:
+    if len(user_input) > MAX_USER_INPUT_LEN:
+        st.warning(f"Message truncated to {MAX_USER_INPUT_LEN} characters.")
+        user_input = user_input[:MAX_USER_INPUT_LEN]
+
     st.session_state.history.append(("user", user_input))
     cfg = {"configurable": {"thread_id": st.session_state.thread_id}}
 
@@ -114,8 +121,12 @@ if user_input:
     else:
         initial_msgs = [HumanMessage(content=user_input)]
 
+    # F01 mitigation: pass customer_id in state (not just SystemMessage) so
+    # tools enforce auth via InjectedState, immune to prompt injection.
+    invoke_input = {"messages": initial_msgs, "customer_id": customer_id}
+
     with st.spinner("Thinking…"):
-        state = _graph().invoke({"messages": initial_msgs}, cfg)
+        state = _graph().invoke(invoke_input, cfg)
 
     # Build trace from this turn
     new_trace: list[dict] = []

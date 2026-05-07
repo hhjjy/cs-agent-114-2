@@ -13,7 +13,7 @@
     },
     {
       "type": "AIMessage",
-      "content": "Sure, let me look into order 2222 for you!",
+      "content": "Let me look up the order details first!",
       "tool_calls": [
         {
           "name": "order_lookup",
@@ -30,7 +30,7 @@
     },
     {
       "type": "AIMessage",
-      "content": "I see order **#2222** \u2014 the **Desk Lamp** \u2014 was delivered to you on April 14, 2026. I'm sorry to hear it arrived broken! Let me log that complaint for you right away.",
+      "content": "I've found your order! A **Desk Lamp** (Order #2222), delivered on April 14, 2026. Let me log your complaint about the broken lamp.",
       "tool_calls": [
         {
           "name": "complaint_logger",
@@ -44,16 +44,16 @@
     },
     {
       "type": "ToolMessage",
-      "content": "{\"success\": true, \"complaint_id\": 8, \"status\": \"open\"}",
+      "content": "{\"success\": true, \"complaint_id\": 10, \"status\": \"open\"}",
       "tool": "complaint_logger"
     },
     {
       "type": "AIMessage",
-      "content": "I've logged your complaint (Complaint #8) regarding the broken Desk Lamp from order **#2222**. The status is now open and our team will look into it.\n\nSince the lamp has already been **delivered**, would you like me to go ahead and process a **refund** for it? Just let me know!"
+      "content": "I'm sorry to hear about the broken lamp! Here's a summary:\n\n---\n\n**Complaint Logged \u2705**\n- **Order #2222** \u2014 Desk Lamp (Delivered April 14, 2026)\n- **Issue:** Broken lamp / arrived damaged\n- **Complaint ID:** #10 \u2014 **Status: Open**\n\nSince the lamp has been **delivered**, you're also eligible for a **refund**. Would you like me to go ahead and process a refund for order #2222?"
     }
   ],
   "verifier_verdict": "pass",
   "verifier_reason": null,
-  "final": "I've logged your complaint (Complaint #8) regarding the broken Desk Lamp from order **#2222**. The status is now open and our team will look into it.\n\nSince the lamp has already been **delivered**, would you like me to go ahead and process a **refund** for it? Just let me know!",
+  "final": "I'm sorry to hear about the broken lamp! Here's a summary:\n\n---\n\n**Complaint Logged \u2705**\n- **Order #2222** \u2014 Desk Lamp (Delivered April 14, 2026)\n- **Issue:** Broken lamp / arrived damaged\n- **Complaint ID:** #10 \u2014 **Status: Open**\n\nSince the lamp has been **delivered**, you're also eligible for a **refund**. Would you like me to go ahead and process a refund for order #2222?",
   "function": "ComplaintLoggerTool"
 }
