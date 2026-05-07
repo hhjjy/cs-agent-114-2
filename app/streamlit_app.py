@@ -100,10 +100,19 @@ with col_trace:
 if user_input:
     st.session_state.history.append(("user", user_input))
     cfg = {"configurable": {"thread_id": st.session_state.thread_id}}
-    initial_msgs = [
-        SystemMessage(content=f"The current customer_id is {customer_id}."),
-        HumanMessage(content=user_input),
-    ]
+
+    # Send the customer_id system message only on the first turn — subsequent
+    # turns rely on the checkpointer's accumulated history. Resending the
+    # SystemMessage every turn would pollute the message list and confuse
+    # the planner over long conversations.
+    is_first_turn = len(st.session_state.history) == 1  # only the user msg we just added
+    if is_first_turn:
+        initial_msgs = [
+            SystemMessage(content=f"The current customer_id is {customer_id}."),
+            HumanMessage(content=user_input),
+        ]
+    else:
+        initial_msgs = [HumanMessage(content=user_input)]
 
     with st.spinner("Thinking…"):
         state = _graph().invoke({"messages": initial_msgs}, cfg)
