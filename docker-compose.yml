@@ -32,6 +32,9 @@ services:
       # Override MYSQL_HOST: from inside the container, MySQL is reachable via
       # the docker-compose service name, not 127.0.0.1.
       MYSQL_HOST: mysql
+      # Make `from src.agent...` imports work for any command (streamlit,
+      # python script.py, repl). pytest.ini handles this for pytest only.
+      PYTHONPATH: /app
     volumes:
       - .:/app
     ports:

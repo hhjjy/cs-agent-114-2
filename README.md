@@ -74,7 +74,7 @@ docker compose exec app pytest -m full_demo tests/test_full_demo.py -v -s
 ## Launching the demo UI
 
 ```powershell
-docker compose exec -d app streamlit run app/streamlit_app.py --server.address=0.0.0.0 --server.headless=true --browser.gatherUsageStats=false
+docker compose exec -d app streamlit run app/streamlit_app.py --server.address=0.0.0.0 --server.port=8501 --server.headless=true --browser.gatherUsageStats=false
 ```
 
 Open <http://localhost:8501> in your browser. The sidebar lets you pick a
@@ -92,7 +92,7 @@ docker compose exec app pkill -f streamlit
 ## Regenerating the architecture diagram
 
 ```powershell
-docker compose exec -e PYTHONPATH=/app app python scripts/generate_architecture_diagram.py
+docker compose exec app python scripts/generate_architecture_diagram.py
 ```
 
 Writes `docs/architecture.mmd` (Mermaid source) and `docs/architecture.png`.
