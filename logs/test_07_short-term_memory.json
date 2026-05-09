@@ -25,7 +25,7 @@
     },
     {
       "type": "AIMessage",
-      "content": "Here's the status of **Order #5678**:\n\n| Detail | Info |\n|--------|------|\n| **Product** | Mechanical Keyboard |\n| **Order Date** | April 20, 2026 |\n| **Delivery Date** | April 23, 2026 |\n| **Current Status** | \u2705 Refund Requested |\n\nYour order was delivered on April 23rd, and it looks like a refund has already been requested. If you need any further assistance with this \u2014 such as updating the refund or logging a complaint \u2014 feel free to let me know!"
+      "content": "Here are the details for **Order #5678**:\n\n| Field | Details |\n|-------|---------|\n| **Product** | Mechanical Keyboard |\n| **Status** | \ud83d\udd04 Refund Requested |\n| **Order Date** | April 20, 2026 |\n| **Delivery Date** | April 23, 2026 |\n\nIt looks like a refund has already been requested for this order. Is there anything else I can help you with?"
     },
     {
       "type": "HumanMessage",
@@ -33,11 +33,11 @@
     },
     {
       "type": "AIMessage",
-      "content": "It looks like **Order #5678** has already been **delivered** and a **refund** has already been requested, so it's unfortunately not eligible for a simple cancellation at this point.\n\nSince the refund process is already underway, you're all set on that front! Is there anything else I can help you with regarding this order?"
+      "content": "Order **#5678** (Mechanical Keyboard) is already in **\"Refund Requested\"** status \u2014 so it's not active or shippable at this point; a refund has already been initiated for it.\n\nIs there anything else you'd like help with? For example, I could check the status of your refund, or assist with another order!"
     }
   ],
   "verifier_verdict": "pass",
   "verifier_reason": null,
-  "final": "It looks like **Order #5678** has already been **delivered** and a **refund** has already been requested, so it's unfortunately not eligible for a simple cancellation at this point.\n\nSince the refund process is already underway, you're all set on that front! Is there anything else I can help you with regarding this order?",
+  "final": "Order **#5678** (Mechanical Keyboard) is already in **\"Refund Requested\"** status \u2014 so it's not active or shippable at this point; a refund has already been initiated for it.\n\nIs there anything else you'd like help with? For example, I could check the status of your refund, or assist with another order!",
   "function": "Short-Term Memory"
 }

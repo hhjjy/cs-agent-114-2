@@ -4,39 +4,34 @@
   "customer_id": 1,
   "messages": [
     {
-      "type": "SystemMessage",
-      "content": "The current customer_id is 1."
-    },
-    {
       "type": "HumanMessage",
       "content": "Remember that I prefer refunds over replacements"
     },
     {
       "type": "AIMessage",
-      "content": "I've noted that! Let me save that preference for you.",
+      "content": "I'll save that preference for you right away!",
       "tool_calls": [
         {
           "name": "write_customer_memory",
           "args": {
-            "customer_id": 1,
             "key": "preference",
-            "value": "Prefers refunds over replacements"
+            "value": "I prefer refunds over replacements"
           }
         }
       ]
     },
     {
       "type": "ToolMessage",
-      "content": "{\"success\": true, \"id\": 127}",
+      "content": "{\"success\": true, \"id\": 756}",
       "tool": "write_customer_memory"
     },
     {
       "type": "AIMessage",
-      "content": "Got it! I've saved that preference for you \u2014 you prefer **refunds over replacements**. I'll keep that in mind for any future issues with your orders. \ud83d\ude0a\n\nIs there anything else I can help you with?"
+      "content": "Got it! I've saved that preference \u2014 you prefer **refunds over replacements**. I'll keep that in mind for any future issues with your orders. \ud83d\ude0a"
     }
   ],
   "verifier_verdict": "pass",
   "verifier_reason": null,
-  "final": "Got it! I've saved that preference for you \u2014 you prefer **refunds over replacements**. I'll keep that in mind for any future issues with your orders. \ud83d\ude0a\n\nIs there anything else I can help you with?",
+  "final": "Got it! I've saved that preference \u2014 you prefer **refunds over replacements**. I'll keep that in mind for any future issues with your orders. \ud83d\ude0a",
   "function": "Long-Term Memory (Write)"
 }

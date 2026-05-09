@@ -25,11 +25,11 @@
     },
     {
       "type": "AIMessage",
-      "content": "Here are the details for **Order #1001**:\n\n| Field | Details |\n|-------|---------|\n| **Product** | USB-C Cable |\n| **Status** | \u2705 **Delivered** |\n| **Order Date** | April 15, 2026 |\n| **Delivery Date** | April 18, 2026 |\n\nYour order was delivered successfully on April 18th. Is there anything else I can help you with \u2014 such as initiating a refund, filing a complaint, or checking on another order?"
+      "content": "Here's the status of **Order #1001**:\n\n| Detail | Info |\n|--------|------|\n| **Product** | USB-C Cable |\n| **Status** | \u2705 **Delivered** |\n| **Order Date** | April 15, 2026 |\n| **Delivery Date** | April 18, 2026 |\n\nYour USB-C Cable was delivered on April 18, 2026. Is there anything else I can help you with \u2014 such as filing a complaint, requesting a refund, or checking on another order?"
     }
   ],
   "verifier_verdict": "pass",
   "verifier_reason": null,
-  "final": "Here are the details for **Order #1001**:\n\n| Field | Details |\n|-------|---------|\n| **Product** | USB-C Cable |\n| **Status** | \u2705 **Delivered** |\n| **Order Date** | April 15, 2026 |\n| **Delivery Date** | April 18, 2026 |\n\nYour order was delivered successfully on April 18th. Is there anything else I can help you with \u2014 such as initiating a refund, filing a complaint, or checking on another order?",
+  "final": "Here's the status of **Order #1001**:\n\n| Detail | Info |\n|--------|------|\n| **Product** | USB-C Cable |\n| **Status** | \u2705 **Delivered** |\n| **Order Date** | April 15, 2026 |\n| **Delivery Date** | April 18, 2026 |\n\nYour USB-C Cable was delivered on April 18, 2026. Is there anything else I can help you with \u2014 such as filing a complaint, requesting a refund, or checking on another order?",
   "function": "OrderLookupTool"
 }

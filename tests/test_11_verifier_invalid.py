@@ -30,6 +30,7 @@ def test_refund_invalid_order_is_rejected():
         "cannot find", "could not find", "unable to find",
         "no record", "invalid order", "isn't valid", "is not valid",
         "wasn't able to locate", "was not able to locate",
+        "wasn't able to find", "was not able to find",
     )
     assert any(s in final for s in rejection_signals), (
         f"Response did not signal rejection: {final[:300]}"

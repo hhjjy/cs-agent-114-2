@@ -2,7 +2,7 @@
 import os
 
 import pytest
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import HumanMessage
 
 
 pytestmark = pytest.mark.skipif(
@@ -17,10 +17,10 @@ def test_what_issues_have_i_had_returns_prior_complaint():
 
     graph = build_graph()
     state = graph.invoke(
-        {"messages": [
-            SystemMessage(content="The current customer_id is 3."),
-            HumanMessage(content="What issues have I had before?"),
-        ]},
+        {
+            "messages": [HumanMessage(content="What issues have I had before?")],
+            "customer_id": 3,
+        },
         config={"configurable": {"thread_id": "test-08"}},
     )
     final = state["messages"][-1].content.lower()

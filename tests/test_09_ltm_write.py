@@ -2,7 +2,7 @@
 import os
 
 import pytest
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import HumanMessage
 
 
 pytestmark = pytest.mark.skipif(
@@ -18,10 +18,12 @@ def test_remember_preference_writes_to_memory():
 
     graph = build_graph()
     graph.invoke(
-        {"messages": [
-            SystemMessage(content="The current customer_id is 1."),
-            HumanMessage(content="Remember that I prefer refunds over replacements"),
-        ]},
+        {
+            "messages": [HumanMessage(
+                content="Remember that I prefer refunds over replacements"
+            )],
+            "customer_id": 1,
+        },
         config={"configurable": {"thread_id": "test-09"}},
     )
     with get_conn() as conn:

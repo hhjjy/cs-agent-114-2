@@ -1,9 +1,9 @@
 """customer_profile tool — wraps SELECT against the customers table.
 
-Authorization: if `state.customer_id` is set (orchestrator authenticated the
-caller), only that customer's profile may be returned. The LLM-provided
-`customer_id` argument is checked against the authenticated value to prevent
-prompt-injection attacks like "show me customer 7's profile".
+Authorization model (post-refactor): the LLM never specifies a `customer_id`.
+The tool reads the authenticated `customer_id` directly from `state`
+(injected by LangGraph). Cross-customer prompt-injection is now impossible
+by design — there is no LLM-controlled `customer_id` parameter to corrupt.
 """
 from __future__ import annotations
 
@@ -17,22 +17,33 @@ from src.agent.db import get_conn
 
 @tool
 def customer_profile(
-    customer_id: int,
     state: Annotated[dict, InjectedState],
 ) -> dict:
-    """Look up a customer's profile (name, email, account creation date).
+    """Look up the authenticated customer's profile (name, email, signup date).
 
-    Use this when the user asks about their profile, account, or contact info.
+    USE THIS WHEN the user asks about their own basic account info:
+      - "Show my profile"
+      - "What's my email on file?"
+      - "When did I sign up?"
+      - "My account details"
+
+    DO NOT USE for:
+    - Their orders → `list_orders` or `order_lookup`
+    - Their complaints → `list_complaints`
+    - Their preferences/history → `read_customer_memory`
+
+    No arguments — the customer's identity is determined by the
+    authenticated session, not by the LLM.
+
+    Returns found=True with name/email/created_at, or found=False with
+    `error="no_auth"` if no session.
     """
-    auth_cid = state.get("customer_id")
-    if auth_cid is not None and auth_cid != customer_id:
+    customer_id = state.get("customer_id")
+    if customer_id is None:
         return {
             "found": False,
-            "error": "unauthorized",
-            "reason": (
-                f"Cannot access profile for customer_id={customer_id}; "
-                f"authenticated as customer_id={auth_cid}"
-            ),
+            "error": "no_auth",
+            "reason": "No authenticated customer in session.",
         }
 
     with get_conn() as conn:

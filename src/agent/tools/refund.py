@@ -10,19 +10,38 @@ from typing import Annotated
 
 from langchain_core.tools import tool
 from langgraph.prebuilt import InjectedState
+from pydantic import Field
 
 from src.agent.db import get_conn
 
 
 @tool
 def refund(
-    order_id: int,
+    order_id: Annotated[int, Field(
+        description="The numeric order ID to refund (positive integer).",
+    )],
     state: Annotated[dict, InjectedState],
 ) -> dict:
-    """Initiate a refund for a delivered or shipped order.
+    """Initiate a refund for one of the authenticated customer's orders.
 
-    Returns success=True if status was updated, otherwise success=False with a reason.
-    Refunds are only allowed on orders with status 'delivered' or 'shipped'.
+    USE THIS WHEN the user wants to refund a specific order:
+      - "Refund order 5678"
+      - "I want my money back for 1001"
+      - "Cancel and refund 7890"
+
+    For CONDITIONAL refunds like "refund X if delivered", FIRST call
+    `order_lookup(X)` to verify the status, THEN call this tool only if
+    the precondition is met.
+
+    DO NOT USE for browsing orders or filing complaints (use `list_orders`
+    / `complaint_logger` instead).
+
+    PRECONDITIONS:
+    - Only orders with status 'delivered' or 'shipped' can be refunded
+    - Order must belong to the authenticated customer
+
+    Returns success=True with new_status='refund_requested' on success,
+    or success=False with `reason` if the precondition fails.
     """
     auth_cid = state.get("customer_id")
     with get_conn() as conn:

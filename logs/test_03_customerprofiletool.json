@@ -4,36 +4,31 @@
   "customer_id": 1,
   "messages": [
     {
-      "type": "SystemMessage",
-      "content": "The current customer_id is 1."
-    },
-    {
       "type": "HumanMessage",
       "content": "Show my profile"
     },
     {
       "type": "AIMessage",
+      "content": "Sure, let me pull up your profile!",
       "tool_calls": [
         {
           "name": "customer_profile",
-          "args": {
-            "customer_id": 1
-          }
+          "args": {}
         }
       ]
     },
     {
       "type": "ToolMessage",
-      "content": "{\"found\": true, \"customer_id\": 1, \"name\": \"Alice Chen\", \"email\": \"alice@example.com\", \"created_at\": \"2026-05-07T08:30:10\"}",
+      "content": "{\"found\": true, \"customer_id\": 1, \"name\": \"Alice Chen\", \"email\": \"alice@example.com\", \"created_at\": \"2026-05-08T17:49:16\"}",
       "tool": "customer_profile"
     },
     {
       "type": "AIMessage",
-      "content": "Here's your profile, Alice! \ud83c\udf89\n\n| Detail | Info |\n|--------|------|\n| **Name** | Alice Chen |\n| **Email** | alice@example.com |\n| **Account Created** | May 7, 2026 |\n\nIs there anything else I can help you with \u2014 like checking on an order, filing a complaint, or requesting a refund?"
+      "content": "Here's your profile, **Alice**! \ud83d\udc4b\n\n| Detail | Value |\n|--------|-------|\n| **Name** | Alice Chen |\n| **Email** | alice@example.com |\n| **Member since** | May 8, 2026 |\n\nIs there anything else I can help you with \u2014 checking on an order, filing a complaint, or maybe updating a preference?"
     }
   ],
   "verifier_verdict": "pass",
   "verifier_reason": null,
-  "final": "Here's your profile, Alice! \ud83c\udf89\n\n| Detail | Info |\n|--------|------|\n| **Name** | Alice Chen |\n| **Email** | alice@example.com |\n| **Account Created** | May 7, 2026 |\n\nIs there anything else I can help you with \u2014 like checking on an order, filing a complaint, or requesting a refund?",
+  "final": "Here's your profile, **Alice**! \ud83d\udc4b\n\n| Detail | Value |\n|--------|-------|\n| **Name** | Alice Chen |\n| **Email** | alice@example.com |\n| **Member since** | May 8, 2026 |\n\nIs there anything else I can help you with \u2014 checking on an order, filing a complaint, or maybe updating a preference?",
   "function": "CustomerProfileTool"
 }

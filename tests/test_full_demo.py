@@ -1,5 +1,5 @@
 """End-to-end runner. Runs all 11 spec test cases, captures traces to logs/,
-and writes docs/self_evaluation.md for the partner's report.
+and writes docs/reviews/self_evaluation.md for the partner's report.
 
 Run with:  pytest -m full_demo tests/test_full_demo.py -v -s
 """
@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 
 import pytest
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 
 # (case_no, function_name, query, customer_id_or_None)
@@ -54,25 +54,23 @@ def _serialize(msg) -> dict:
 
 def _run_case(graph, case_no: int, query: str | None, customer_id: int | None) -> dict:
     cfg = {"configurable": {"thread_id": f"demo-{case_no}"}}
-    sys_msg = (
-        [SystemMessage(content=f"The current customer_id is {customer_id}.")]
-        if customer_id is not None
-        else []
-    )
+
+    def _invoke(msgs):
+        # customer_id flows in via state (the authoritative auth channel).
+        # No SystemMessage needed — the planner system prompt explains the
+        # logged-in model and the LLM never sees the id.
+        payload: dict = {"messages": msgs}
+        if customer_id is not None:
+            payload["customer_id"] = customer_id
+        return graph.invoke(payload, cfg)
 
     if case_no == 7:
         # STM test: turn 1 establishes context; turn 2 says "Cancel it"
-        graph.invoke(
-            {"messages": sys_msg + [HumanMessage(content="Check status of order 5678")]},
-            cfg,
-        )
-        state = graph.invoke(
-            {"messages": [HumanMessage(content="Cancel it")]},
-            cfg,
-        )
+        _invoke([HumanMessage(content="Check status of order 5678")])
+        state = _invoke([HumanMessage(content="Cancel it")])
         prompt = "Check status of order 5678 → Cancel it"
     else:
-        state = graph.invoke({"messages": sys_msg + [HumanMessage(content=query)]}, cfg)
+        state = _invoke([HumanMessage(content=query)])
         prompt = query or ""
 
     return {
@@ -90,12 +88,12 @@ def _run_case(graph, case_no: int, query: str | None, customer_id: int | None) -
 def test_run_all_cases_and_emit_evaluation():
     """Run every spec test case end-to-end. Writes:
     - logs/test_NN_<name>.json (per-case prompt + tool calls + response)
-    - docs/self_evaluation.md (the table the partner pastes into the report)
+    - docs/reviews/self_evaluation.md (the table the partner pastes into the report)
     """
     logs_dir = Path("logs")
-    docs_dir = Path("docs")
+    docs_dir = Path("docs/reviews")
     logs_dir.mkdir(exist_ok=True)
-    docs_dir.mkdir(exist_ok=True)
+    docs_dir.mkdir(parents=True, exist_ok=True)
 
     from src.agent.graph import build_graph
 

@@ -4,56 +4,34 @@
   "customer_id": 2,
   "messages": [
     {
-      "type": "SystemMessage",
-      "content": "The current customer_id is 2."
-    },
-    {
       "type": "HumanMessage",
       "content": "I want to complain about order 2222 \u2014 broken lamp"
     },
     {
       "type": "AIMessage",
-      "content": "Let me look up the order details first!",
-      "tool_calls": [
-        {
-          "name": "order_lookup",
-          "args": {
-            "order_id": 2222
-          }
-        }
-      ]
-    },
-    {
-      "type": "ToolMessage",
-      "content": "{\"found\": true, \"order_id\": 2222, \"customer_id\": 2, \"product_name\": \"Desk Lamp\", \"status\": \"delivered\", \"order_date\": \"2026-04-10T08:00:00\", \"delivery_date\": \"2026-04-14T12:00:00\"}",
-      "tool": "order_lookup"
-    },
-    {
-      "type": "AIMessage",
-      "content": "I've found your order! A **Desk Lamp** (Order #2222), delivered on April 14, 2026. Let me log your complaint about the broken lamp.",
+      "content": "I'm sorry to hear about the broken lamp! Let me file a formal complaint for order 2222 for you.",
       "tool_calls": [
         {
           "name": "complaint_logger",
           "args": {
-            "customer_id": 2,
             "order_id": 2222,
-            "issue": "Broken lamp - item arrived damaged"
+            "issue": "Broken lamp upon arrival"
           }
         }
       ]
     },
     {
       "type": "ToolMessage",
-      "content": "{\"success\": true, \"complaint_id\": 10, \"status\": \"open\"}",
+      "content": "{\"success\": true, \"complaint_id\": 55, \"status\": \"open\"}",
       "tool": "complaint_logger"
     },
     {
       "type": "AIMessage",
-      "content": "I'm sorry to hear about the broken lamp! Here's a summary:\n\n---\n\n**Complaint Logged \u2705**\n- **Order #2222** \u2014 Desk Lamp (Delivered April 14, 2026)\n- **Issue:** Broken lamp / arrived damaged\n- **Complaint ID:** #10 \u2014 **Status: Open**\n\nSince the lamp has been **delivered**, you're also eligible for a **refund**. Would you like me to go ahead and process a refund for order #2222?"
+      "content": "I've filed a formal complaint for **order 2222** regarding the broken lamp. Here are the details:\n\n- **Complaint ID:** 55\n- **Status:** Open \ud83d\udfe2\n- **Issue recorded:** Broken lamp upon arrival\n\nOur team will review your complaint and follow up with you. Is there anything else I can help you with \u2014 perhaps a refund or replacement for the broken lamp?"
     }
   ],
   "verifier_verdict": "pass",
   "verifier_reason": null,
-  "final": "I'm sorry to hear about the broken lamp! Here's a summary:\n\n---\n\n**Complaint Logged \u2705**\n- **Order #2222** \u2014 Desk Lamp (Delivered April 14, 2026)\n- **Issue:** Broken lamp / arrived damaged\n- **Complaint ID:** #10 \u2014 **Status: Open**\n\nSince the lamp has been **delivered**, you're also eligible for a **refund**. Would you like me to go ahead and process a refund for order #2222?",
+  "final": "I've filed a formal complaint for **order 2222** regarding the broken lamp. Here are the details:\n\n- **Complaint ID:** 55\n- **Status:** Open \ud83d\udfe2\n- **Issue recorded:** Broken lamp upon arrival\n\nOur team will review your complaint and follow up with you. Is there anything else I can help you with \u2014 perhaps a refund or replacement for the broken lamp?",
   "function": "ComplaintLoggerTool"
 }

@@ -15,12 +15,31 @@ from langchain_core.messages import ToolMessage
 from src.agent.state import AgentState
 
 
+# A well-behaved tool returns a small structured dict. If the JSON content
+# blows past this, something is off — likely an over-broad query, a buggy
+# tool, or an attempt to flood the conversation context. F11 mitigation.
+MAX_TOOL_RESULT_CHARS = 5000
+
+
 def verifier(state: AgentState) -> dict:
     """Look at the most recent ToolMessages. Set verdict=fail if any indicate
     a precondition violation (e.g. order not found, refund disallowed)."""
     recent_tools = [m for m in state["messages"][-5:] if isinstance(m, ToolMessage)]
     for tm in recent_tools:
         content = str(tm.content)
+
+        # Defense-in-depth: oversized tool results indicate either a leaky tool
+        # or an abuse attempt. Tools should already cap their outputs; flag if
+        # one slipped through.
+        if len(content) > MAX_TOOL_RESULT_CHARS:
+            return {
+                "verifier_verdict": "fail",
+                "verifier_reason": (
+                    f"{tm.name}: tool result exceeded {MAX_TOOL_RESULT_CHARS} chars "
+                    f"(got {len(content)})"
+                ),
+            }
+
         try:
             payload = json.loads(content)
         except (ValueError, TypeError):

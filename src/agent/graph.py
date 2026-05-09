@@ -12,6 +12,8 @@ from src.agent.nodes.verifier import verifier
 from src.agent.state import AgentState
 from src.agent.tools.complaint_logger import complaint_logger
 from src.agent.tools.customer_profile import customer_profile
+from src.agent.tools.list_complaints import list_complaints
+from src.agent.tools.list_orders import list_orders
 from src.agent.tools.memory_tools import read_customer_memory, write_customer_memory
 from src.agent.tools.order_lookup import order_lookup
 from src.agent.tools.refund import refund
@@ -25,9 +27,11 @@ def build_graph(checkpointer=None):
     """
     tools = [
         order_lookup,
+        list_orders,
         customer_profile,
         refund,
         complaint_logger,
+        list_complaints,
         read_customer_memory,
         write_customer_memory,
     ]

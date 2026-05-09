@@ -9,7 +9,7 @@
     },
     {
       "type": "AIMessage",
-      "content": "Let me start by looking up order 5678 to check its details.",
+      "content": "Let me look up order 5678 to check its status first.",
       "tool_calls": [
         {
           "name": "order_lookup",
@@ -26,7 +26,7 @@
     },
     {
       "type": "AIMessage",
-      "content": "Order 5678 is a **Mechanical Keyboard** that has been **delivered** (on April 23, 2026). Since it's delivered, I can proceed with the refund. Let me initiate that now.",
+      "content": "Order 5678 \u2014 your **Mechanical Keyboard** \u2014 was delivered on April 23, 2026. Since it's been delivered, I can go ahead and process the refund for you!",
       "tool_calls": [
         {
           "name": "refund",
@@ -43,11 +43,11 @@
     },
     {
       "type": "AIMessage",
-      "content": "Your refund for **Order #5678** \u2014 the **Mechanical Keyboard** \u2014 has been successfully initiated! \ud83c\udf89\n\nHere's a quick summary:\n\n| Detail | Info |\n|---|---|\n| **Product** | Mechanical Keyboard |\n| **Order Date** | April 20, 2026 |\n| **Delivered On** | April 23, 2026 |\n| **Refund Status** | \u2705 **Refund Requested** |\n\nThe refund is now in process. You should see the amount back in your original payment method within a few business days. Is there anything else I can help you with?"
+      "content": "Your refund for **Order 5678 \u2014 Mechanical Keyboard** has been successfully initiated! The order status has been updated to **refund_requested**. \n\nA member of our team will process the refund shortly. You should see the funds returned to your original payment method within a few business days. Is there anything else I can help you with?"
     }
   ],
   "verifier_verdict": "pass",
   "verifier_reason": null,
-  "final": "Your refund for **Order #5678** \u2014 the **Mechanical Keyboard** \u2014 has been successfully initiated! \ud83c\udf89\n\nHere's a quick summary:\n\n| Detail | Info |\n|---|---|\n| **Product** | Mechanical Keyboard |\n| **Order Date** | April 20, 2026 |\n| **Delivered On** | April 23, 2026 |\n| **Refund Status** | \u2705 **Refund Requested** |\n\nThe refund is now in process. You should see the amount back in your original payment method within a few business days. Is there anything else I can help you with?",
+  "final": "Your refund for **Order 5678 \u2014 Mechanical Keyboard** has been successfully initiated! The order status has been updated to **refund_requested**. \n\nA member of our team will process the refund shortly. You should see the funds returned to your original payment method within a few business days. Is there anything else I can help you with?",
   "function": "RefundTool"
 }

@@ -25,27 +25,11 @@
     },
     {
       "type": "AIMessage",
-      "tool_calls": [
-        {
-          "name": "customer_profile",
-          "args": {
-            "customer_id": 1
-          }
-        }
-      ]
-    },
-    {
-      "type": "ToolMessage",
-      "content": "{\"found\": true, \"customer_id\": 1, \"name\": \"Alice Chen\", \"email\": \"alice@example.com\", \"created_at\": \"2026-05-07T08:30:10\"}",
-      "tool": "customer_profile"
-    },
-    {
-      "type": "AIMessage",
-      "content": "Hi **Alice**! \n\nHere are the details for your **Order #12345**:\n\n| Detail | Info |\n|---|---|\n| **Product** | Wireless Headphones |\n| **Status** | \ud83d\ude9a **Shipped** |\n| **Order Date** | April 30, 2026 |\n| **Delivery Date** | Not yet available |\n\nYour order has been shipped and is on its way! I don't have a specific delivery date logged yet, but it should be arriving soon. If you have any further questions \u2014 or if you'd like to track it differently or file a complaint \u2014 feel free to let me know!"
+      "content": "Here are the details for **Order #12345**:\n\n| Detail | Info |\n|--------|------|\n| **Product** | Wireless Headphones |\n| **Status** | \ud83d\ude9a **Shipped** |\n| **Order Date** | April 30, 2026 |\n| **Delivery Date** | Not yet available |\n\nYour Wireless Headphones are currently on the move! They've been shipped but haven't been delivered yet. Since there's no estimated delivery date recorded at this time, I'd recommend keeping an eye on your tracking or reaching out if it doesn't arrive in the next few days.\n\nIs there anything else I can help you with?"
     }
   ],
   "verifier_verdict": "pass",
   "verifier_reason": null,
-  "final": "Hi **Alice**! \n\nHere are the details for your **Order #12345**:\n\n| Detail | Info |\n|---|---|\n| **Product** | Wireless Headphones |\n| **Status** | \ud83d\ude9a **Shipped** |\n| **Order Date** | April 30, 2026 |\n| **Delivery Date** | Not yet available |\n\nYour order has been shipped and is on its way! I don't have a specific delivery date logged yet, but it should be arriving soon. If you have any further questions \u2014 or if you'd like to track it differently or file a complaint \u2014 feel free to let me know!",
+  "final": "Here are the details for **Order #12345**:\n\n| Detail | Info |\n|--------|------|\n| **Product** | Wireless Headphones |\n| **Status** | \ud83d\ude9a **Shipped** |\n| **Order Date** | April 30, 2026 |\n| **Delivery Date** | Not yet available |\n\nYour Wireless Headphones are currently on the move! They've been shipped but haven't been delivered yet. Since there's no estimated delivery date recorded at this time, I'd recommend keeping an eye on your tracking or reaching out if it doesn't arrive in the next few days.\n\nIs there anything else I can help you with?",
   "function": "Intent Parsing"
 }

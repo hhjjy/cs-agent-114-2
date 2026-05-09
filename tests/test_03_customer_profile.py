@@ -2,7 +2,7 @@
 import os
 
 import pytest
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import HumanMessage
 
 
 pytestmark = pytest.mark.skipif(
@@ -17,10 +17,10 @@ def test_show_profile_returns_customer_info():
 
     graph = build_graph()
     state = graph.invoke(
-        {"messages": [
-            SystemMessage(content="The current customer_id is 1."),
-            HumanMessage(content="Show my profile"),
-        ]},
+        {
+            "messages": [HumanMessage(content="Show my profile")],
+            "customer_id": 1,
+        },
         config={"configurable": {"thread_id": "test-03"}},
     )
     final = state["messages"][-1].content

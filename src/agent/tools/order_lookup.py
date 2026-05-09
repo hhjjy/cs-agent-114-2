@@ -10,20 +10,31 @@ from typing import Annotated
 
 from langchain_core.tools import tool
 from langgraph.prebuilt import InjectedState
+from pydantic import Field
 
 from src.agent.db import get_conn
 
 
 @tool
 def order_lookup(
-    order_id: int,
+    order_id: Annotated[int, Field(
+        description="The numeric order ID (positive integer).",
+    )],
     state: Annotated[dict, InjectedState],
 ) -> dict:
-    """Look up an order by its numeric order_id.
+    """Look up ONE specific order by its numeric order_id.
 
-    Returns a dict with `found` (bool) and order fields if found.
-    Use this whenever the user asks about an order's status, delivery,
-    or any other order detail.
+    USE THIS WHEN the user mentions a specific order_id, e.g.
+      - "Where is order 1001?"
+      - "Status of 5678?"
+      - "Has 12345 shipped yet?"
+
+    DO NOT USE for browsing all the user's orders → use `list_orders` instead
+    (no order_id required).
+
+    Returns a dict with `found` (bool) and full order fields if found
+    (status, product_name, dates). Returns found=False if the id doesn't
+    exist or the order belongs to another customer.
     """
     with get_conn() as conn:
         with conn.cursor() as cur:

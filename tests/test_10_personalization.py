@@ -3,7 +3,7 @@
 import os
 
 import pytest
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage
 
 
 pytestmark = pytest.mark.skipif(
@@ -18,10 +18,10 @@ def test_my_order_is_late_again_detects_repeated_issue():
 
     graph = build_graph()
     state = graph.invoke(
-        {"messages": [
-            SystemMessage(content="The current customer_id is 3."),
-            HumanMessage(content="My order is late again"),
-        ]},
+        {
+            "messages": [HumanMessage(content="My order is late again")],
+            "customer_id": 3,
+        },
         config={"configurable": {"thread_id": "test-10"}},
     )
     # Verify read_customer_memory was called

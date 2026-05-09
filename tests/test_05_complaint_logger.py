@@ -2,7 +2,7 @@
 import os
 
 import pytest
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import HumanMessage
 
 
 pytestmark = pytest.mark.skipif(
@@ -18,10 +18,12 @@ def test_complaint_about_order_2222_inserts_record():
 
     graph = build_graph()
     graph.invoke(
-        {"messages": [
-            SystemMessage(content="The current customer_id is 2."),
-            HumanMessage(content="I want to complain about order 2222 — the lamp arrived broken"),
-        ]},
+        {
+            "messages": [HumanMessage(
+                content="I want to complain about order 2222 — the lamp arrived broken"
+            )],
+            "customer_id": 2,
+        },
         config={"configurable": {"thread_id": "test-05"}},
     )
     with get_conn() as conn:

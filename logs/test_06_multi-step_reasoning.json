@@ -9,7 +9,7 @@
     },
     {
       "type": "AIMessage",
-      "content": "Let me check the status of order 7890 first!",
+      "content": "Let me start by checking the status of order 7890.",
       "tool_calls": [
         {
           "name": "order_lookup",
@@ -26,7 +26,7 @@
     },
     {
       "type": "AIMessage",
-      "content": "Order 7890 (Standing Desk) has been delivered, so the condition is met. Let me proceed with the refund.",
+      "content": "Order 7890 \u2014 your **Standing Desk** \u2014 was delivered on April 9, 2026, so the condition is satisfied. Let me process the refund now.",
       "tool_calls": [
         {
           "name": "refund",
@@ -43,11 +43,11 @@
     },
     {
       "type": "AIMessage",
-      "content": "Great news! Since order **7890** (Standing Desk) was delivered on **April 9, 2026**, your refund has been initiated successfully. The order status has been updated to **\"refund requested\"**.\n\nYou should see the refund reflected in your original payment method within a few business days. Is there anything else I can help you with?"
+      "content": "Your refund for **Order 7890** (Standing Desk) has been successfully initiated! \u2705\n\nHere's a quick summary:\n\n| Detail | Info |\n|--------|------|\n| **Order** | 7890 \u2014 Standing Desk |\n| **Delivered** | April 9, 2026 |\n| **New Status** | Refund Requested |\n\nThe refund request is now in the system. Please allow a few business days for the amount to be processed back to your original payment method. Is there anything else I can help you with?"
     }
   ],
   "verifier_verdict": "pass",
   "verifier_reason": null,
-  "final": "Great news! Since order **7890** (Standing Desk) was delivered on **April 9, 2026**, your refund has been initiated successfully. The order status has been updated to **\"refund requested\"**.\n\nYou should see the refund reflected in your original payment method within a few business days. Is there anything else I can help you with?",
+  "final": "Your refund for **Order 7890** (Standing Desk) has been successfully initiated! \u2705\n\nHere's a quick summary:\n\n| Detail | Info |\n|--------|------|\n| **Order** | 7890 \u2014 Standing Desk |\n| **Delivered** | April 9, 2026 |\n| **New Status** | Refund Requested |\n\nThe refund request is now in the system. Please allow a few business days for the amount to be processed back to your original payment method. Is there anything else I can help you with?",
   "function": "Multi-step Reasoning"
 }
